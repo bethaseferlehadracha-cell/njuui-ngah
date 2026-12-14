@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>מחוון מבחן מעשי</title>
-<meta name="claude:search" content="Interactive Hebrew grading rubric for checking a practical exam (observation sheet) that a trainee wrote. The grader opens a rubric per examinee, marks each criterion as OK or missing, adjusts points per rule, adds notes, and gets a score out of 100 with a copyable report. Soft lavender design, saved in the browser.">
+<meta name="claude:search" content="Interactive Hebrew rubric for checking whether a practical exam is well built. The checker opens a rubric per exam, marks each criterion as OK or missing, adjusts points per rule, adds notes, and gets the exam a quality score out of 100 with a copyable report. Soft lavender design, saved in the browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23CDBEF2'/%3E%3Cpath d='M7 12l3.5 3.5L17 9' fill='none' stroke='%237262B8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@100..900&display=swap" rel="stylesheet">
@@ -172,6 +172,7 @@ main{max-width:920px; margin:0 auto; padding:22px 16px 120px}
 .rcard{display:flex; align-items:center; gap:14px; padding:16px; border-radius:18px; background:var(--mu-card); border:1px solid var(--mu-border);
   box-shadow:var(--mu-shadow); cursor:pointer; text-align:start; color:inherit; font:inherit; width:100%; transition:transform .15s,border-color .15s}
 .rcard:hover{transform:translateY(-2px); border-color:color-mix(in srgb,var(--mu-c1) 70%,var(--mu-border))}
+.avatar svg{width:22px;height:22px}
 .avatar{width:46px; height:46px; border-radius:14px; display:grid; place-items:center; font-weight:800; font-size:17px; flex-shrink:0}
 .rcard .info{flex:1; min-width:0}
 .rcard .info b{display:block; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
@@ -323,11 +324,11 @@ body{padding-bottom:env(safe-area-inset-bottom)}
   <div class="mu-sheet-backdrop" data-mu-sheet-close></div>
   <div class="mu-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="fs-t">
     <div class="mu-sheet-grab"></div>
-    <div class="mu-sheet-head"><h3 id="fs-t">נבחן חדש</h3><button class="mu-sheet-x" type="button" data-mu-sheet-close aria-label="סגירה">×</button></div>
+    <div class="mu-sheet-head"><h3 id="fs-t">מבחן חדש</h3><button class="mu-sheet-x" type="button" data-mu-sheet-close aria-label="סגירה">×</button></div>
     <div class="mu-sheet-body">
       <form novalidate>
-        <label class="field"><span>שם הנבחן/ת *</span><input name="name" autocomplete="off" placeholder="לדוגמה: נועה כהן"></label>
-        <label class="field"><span>שם המבחן / נושא</span><input name="exam" autocomplete="off" placeholder="על מה המבחן שנכתב"></label>
+        <label class="field"><span>שם המבחן *</span><input name="name" autocomplete="off" placeholder="לדוגמה: מבחן מסכם – ניווט"></label>
+        <label class="field"><span>מי כתב/ה את המבחן</span><input name="exam" autocomplete="off" placeholder="שם החניך/ה או המדריך/ה"></label>
         <label class="field"><span>שם הבודק/ת</span><input name="grader" autocomplete="off"></label>
         <label class="field"><span>תאריך</span><input name="date" type="date"></label>
         <div class="sheet-actions"><button class="mu-btn mu-btn--primary" type="submit">פתיחת מחוון</button><button class="mu-btn" type="button" data-mu-sheet-close>ביטול</button></div>
@@ -494,24 +495,24 @@ function home(){
   const avg=DB.length?Math.round(DB.reduce((a,r)=>a+final(r),0)/DB.length):0;
   const done=DB.filter(r=>marked(r)===N_ITEMS).length;
   main.innerHTML=`
-  <section class="hero"><h1>מחוון מבחן מעשי</h1><p>בודקים את המבחן שהנבחן כתב, מדד אחרי מדד. הציון מחושב אוטומטית מתוך 100.</p></section>
+  <section class="hero"><h1>מחוון מבחן מעשי</h1><p>בודקים אם המבחן בנוי נכון, מדד אחרי מדד. הציון של המבחן מחושב אוטומטית מתוך 100.</p></section>
   <div class="toolbar">
-    <label class="search">${I.search}<input id="q" type="search" placeholder="חיפוש לפי שם נבחן, מבחן או בודק" value="${esc(q)}"></label>
-    <button class="mu-btn mu-btn--primary" id="new">${I.plus}נבחן חדש</button>
+    <label class="search">${I.search}<input id="q" type="search" placeholder="חיפוש לפי שם מבחן, כותב/ת או בודק/ת" value="${esc(q)}"></label>
+    <button class="mu-btn mu-btn--primary" id="new">${I.plus}מבחן חדש</button>
   </div>
   ${DB.length?`<div class="stats">
-    <div class="stat"><b>${DB.length}</b><span>נבחנים</span></div>
+    <div class="stat"><b>${DB.length}</b><span>מבחנים נבדקו</span></div>
     <div class="stat"><b>${avg}</b><span>ציון ממוצע</span></div>
     <div class="stat"><b>${done}</b><span>מחוונים שהושלמו</span></div></div>`:''}
   ${list.length?`<div class="list">${list.map((r,i)=>{const f=final(r),c=color(DB.indexOf(r));return `
     <button class="rcard" data-id="${r.id}">
-      <span class="avatar" style="background:color-mix(in srgb,${c.sc} 60%,var(--mu-card));color:${c.si}">${esc(initials(r.name))}</span>
-      <span class="info"><b>${esc(r.name)}</b><small>${esc(r.exam||'מבחן מעשי')} · ${fmtDate(r.date)}</small>
+      <span class="avatar" style="background:color-mix(in srgb,${c.sc} 60%,var(--mu-card));color:${c.si}">${I.doc}</span>
+      <span class="info"><b>${esc(r.name)}</b><small>${r.exam?'כתב/ה: '+esc(r.exam)+' · ':''}${fmtDate(r.date)}</small>
         <small>בדקת ${marked(r)} מתוך ${N_ITEMS} מדדים</small></span>
       <span class="ring" style="--p:${f};--c:${scoreColor(f)}"><span>${f}</span></span>
     </button>`}).join('')}</div>`
   : DB.length?`<div class="empty"><h3>לא נמצאו נבחנים</h3><p>נסו חיפוש אחר.</p></div>`
-  :`<div class="empty"><div class="em-ic">${I.check}</div><h3>עוד אין מחוונים</h3><p>לחצו על "נבחן חדש" כדי לפתוח מחוון ראשון.</p></div>`}`;
+  :`<div class="empty"><div class="em-ic">${I.check}</div><h3>עוד אין מחוונים</h3><p>לחצו על "מבחן חדש" כדי לבדוק מבחן ראשון.</p></div>`}`;
   const qi=main.querySelector('#q');
   qi.addEventListener('input',e=>{home.q=e.target.value;const p=e.target.selectionStart;home();const n=main.querySelector('#q');n.focus();n.setSelectionRange(p,p)});
   main.querySelector('#new').onclick=()=>openForm();
@@ -523,7 +524,7 @@ const sheet=document.querySelector('#form-sheet');
 let editing=null;
 function openForm(r){
   editing=r||null;
-  sheet.querySelector('h3').textContent=r?'עריכת פרטים':'נבחן חדש';
+  sheet.querySelector('h3').textContent=r?'עריכת פרטים':'מבחן חדש';
   const f=sheet.querySelector('form');
   f.name.value=r?.name||''; f.exam.value=r?.exam||''; f.grader.value=r?.grader||''; f.date.value=r?.date||today();
   sheet.querySelector('[type=submit]').textContent=r?'שמירה':'פתיחת מחוון';
@@ -532,24 +533,24 @@ function openForm(r){
 }
 sheet.querySelector('form').addEventListener('submit',e=>{
   e.preventDefault();const f=e.target;const name=f.name.value.trim();
-  if(!name){f.name.focus();MU.toast('צריך למלא שם נבחן',{tone:'warn'});return}
+  if(!name){f.name.focus();MU.toast('צריך למלא שם מבחן',{tone:'warn'});return}
   const d={name,exam:f.exam.value.trim(),grader:f.grader.value.trim(),date:f.date.value};
   if(editing){Object.assign(editing,d,{updated:Date.now()});save();MU.closeSheet();route();MU.toast('הפרטים עודכנו');return}
   const r={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),...d,marks:{},scores:{},notes:{},created:Date.now(),updated:Date.now()};
   DB.push(r);save();MU.closeSheet();openSecs=new Set([0]);
-  setTimeout(()=>go('#/r/'+r.id),60);MU.toast('נפתח מחוון ל'+name);
+  setTimeout(()=>go('#/r/'+r.id),60);MU.toast('נפתח מחוון למבחן '+name);
 });
 
 /* ---- fill ---- */
 function fill(r){
   const f=final(r);
   main.innerHTML=`
-  <button class="back" data-go="#/">${I.back}כל הנבחנים</button>
+  <button class="back" data-go="#/">${I.back}כל המבחנים</button>
   <section class="head-card">
     <div>
       <h2>${esc(r.name)}</h2>
       <div class="meta">
-        <span class="tag">${I.doc}${esc(r.exam||'מבחן מעשי')}</span>
+        ${r.exam?`<span class="tag">${I.pen.replace('class="ic"','')}כתב/ה: ${esc(r.exam)}</span>`:''}
         ${r.grader?`<span class="tag">${I.user}בודק/ת: ${esc(r.grader)}</span>`:''}
         <span class="tag">${I.cal}${fmtDate(r.date)}</span>
       </div>
@@ -644,7 +645,7 @@ function report(r){
   <article class="report">
     <div class="rep-top">
       <div><h2>מחוון מבחן מעשי – ${esc(r.name)}</h2>
-        <div class="kv">מבחן: <b>${esc(r.exam||'מבחן מעשי')}</b></div>
+        ${r.exam?`<div class="kv">כתב/ה את המבחן: <b>${esc(r.exam)}</b></div>`:''}
         ${r.grader?`<div class="kv">בודק/ת: <b>${esc(r.grader)}</b></div>`:''}
         <div class="kv">תאריך: <b>${fmtDate(r.date)}</b></div></div>
       <div class="rep-score"><b>${f}</b><small>ציון מתוך 100<br>(${fmt(raw(r))} מתוך ${TOTAL} נק')</small></div>
@@ -656,7 +657,7 @@ function report(r){
       ${r.notes[si]?`<div class="rnote">הערה: ${esc(r.notes[si])}</div>`:''}</td></tr>`}).join('')}
     </tbody></table>
   </article>`;
-  const text=()=>[`מחוון מבחן מעשי – ${r.name}`,`מבחן: ${r.exam||'מבחן מעשי'}`,r.grader?`בודק/ת: ${r.grader}`:'',`תאריך: ${fmtDate(r.date)}`,`ציון: ${f}/100`,'',
+  const text=()=>[`מחוון מבחן מעשי – ${r.name}`,r.exam?`כתב/ה את המבחן: ${r.exam}`:'',r.grader?`בודק/ת: ${r.grader}`:'',`תאריך: ${fmtDate(r.date)}`,`ציון: ${f}/100`,'',
     ...SECTIONS.map((s,si)=>{const ms=missing(r,si);return `${s.t}: ${fmt(secScore(r,si))}/${secMax(si)}`+(ms.length?`\n  חסר: ${ms.join('; ')}`:'')+(r.notes[si]?`\n  הערה: ${r.notes[si]}`:'')})].filter(x=>x!=='').join('\n');
   main.querySelector('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(text());MU.toast('הדוח הועתק')}catch(e){MU.toast('לא הצלחתי להעתיק',{tone:'warn'})}};
   main.querySelector('#wa').href='https://wa.me/?text='+encodeURIComponent(text());
